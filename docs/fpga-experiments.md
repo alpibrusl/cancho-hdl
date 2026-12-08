@@ -217,3 +217,27 @@ listens: `tap` is an input with a weak pull-up, so an unconnected tap reads idle
   decodes the bytes from the recorded edges and checks the turn-around in ticks. Pointing the probe back at the UART pin fails it.
 * Board, nothing wired: `tests/hardware/tap_idle.py` arms the analyzer and expects one entry, high (measured 2026-11-03: 1 entry, level 1, 3 s).
 * The FIFO holds 512 edges (about 25 short packets); drain it while disabled. Because the probe is no longer the UART, draining is not recorded.
+
+## The deadman by one wire (DESIGN=stop)
+
+Written 2026-12-08. For cancho-os `docs/training.md`, slice T2: a stop that does not depend on a host's serial port, its USB stack or a
+register write. `rtl/stop.v`, `rtl/top_stop.v`, `tang_nano_20k_stop.cst`; the bench is `tb/stop_tb.v`, run by `check.sh`.
+
+* **What it does.** One input, `kick` (header pin 76, pulled down), which a controller toggles while its loop is alive. One output,
+  `power` (header pin 80), meant to hold a switch in a motor supply closed. Power comes on after eight edges in a row, each 10 to 150 ms
+  after the one before. It drops when 150 ms pass with no edge, or when an edge comes sooner than 10 ms after another (a loop that spins,
+  or noise), and stays off until the wire has been still for a second.
+* **In simulation**: 21 checks pass; five mutants of `stop.v` (each bound of the window, the count of eight, the second of quiet) each fail
+  the bench. Yosys `synth_gowin` gives no warning; nextpnr reports 191 MHz against the 27 asked.
+* **On the board (measured, 2026-12-08)**: loaded into the FPGA's memory, not its flash. A Raspberry Pi 5 kicked it from GPIO 23 and read
+  `power` back on GPIO 24 (`tests/hardware/stop_bench.py`, libgpiod, with the Pi building a compiler at the same time): 17 checks of
+  17. Power rose 0.005 ms after the eighth edge was written. In 20 stops, power dropped **150.009 to 150.014 ms** after the last kick
+  (median 150.011). 200 kicks at 50 ms, 100 at 12 ms and 30 at 140 ms never dropped it; an edge 3 ms after another did; 300 edges 2 ms
+  apart and 15 edges 300 ms apart never turned it on.
+* **Seen before the design was loaded**: both pins read high on the Pi, against the Pi's own pull-downs. Whatever the board holds at
+  power-on (its flash was not read) pulls or drives pin 80 high, so **a board that has just been powered would close the switch**
+  until this design is in its flash. How strongly it pulls is not measured: the driver's own pull-down must be shown, on the bench, to
+  win against it, or the design written to flash before a switch is ever wired.
+
+Not claimed: anything with a switch, a driver or a supply on pin 80 (it has driven one input of a Pi); that pin 80's bank is right for
+any driver but a 3.3 V input; the times as a scope would see them (they are the Pi's line-event times); the design in flash.
