@@ -4,7 +4,7 @@
 #   CHW=./chw sh boards/tang-nano-20k/build.sh [OUTDIR] [--flash]      (from the repository root; OUTDIR defaults to boards/tang-nano-20k/build)
 #   DESIGN=stats CHW=./chw sh boards/tang-nano-20k/build.sh boards/tang-nano-20k/build-stats [--flash]
 #       CLKS=27 (clocks per UART bit; 27 MHz / CLKS is the baud rate, 234 = 115200) changes the serial speed of any design.
-#       DESIGN is leds (the default), lab, tap (lab with a separate analyzer input on pin 76), stats, gemv, table, deadman, img or mem; img and mem have no contract (hand-written, no register block).
+#       DESIGN is leds (the default), lab, tap (lab with a separate analyzer input on pin 76), stats, gemv, table, deadman, stop (the deadman by one wire, no serial port: kick in on pin 76, power out on pin 80), img or mem; stop, img and mem have no contract (hand-written, no register block).
 #
 #   1  chw check, chw generate --target systemverilog   the register block, from leds.chw           (needs $CHW)
 #   2  yosys synth_gowin                                 the netlist                                 (needs yosys)
@@ -35,6 +35,7 @@ case $DESIGN in
     gemv)    CONTRACT=$B/gemv/gemv.chw;     RTL="$B/rtl/top_gemv.v $B/rtl/gemv.v" ;;
     table)   CONTRACT=$B/table/table.chw;   RTL="$B/rtl/top_table.v $B/rtl/table_agg.v" ;;
     deadman) CONTRACT=$B/deadman.chw;       RTL="$B/rtl/top_deadman.v $B/rtl/deadman.v" ;;
+    stop)    CONTRACT=;                     RTL="$B/rtl/top_stop.v $B/rtl/stop.v"; CST=$B/tang_nano_20k_stop.cst ;;
     img)     CONTRACT=;                     RTL="$B/rtl/top_img.v $B/rtl/img_stream.v" ;;
     mem)     CONTRACT=;                     RTL="$B/rtl/top_mem.v $B/rtl/mem_test.v" ;;
     *) echo "unknown DESIGN=$DESIGN"; exit 1 ;;
