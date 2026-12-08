@@ -5,7 +5,7 @@ module stop_tb;
     localparam CLK_NS = 38; localparam MS_NS = 200 * CLK_NS;
     reg clk = 0; always #(CLK_NS/2) clk = ~clk;
     reg kick = 1'b0; wire power; wire [5:0] led;
-    top #(.CLKS_PER_MS(200)) dut (.clk(clk), .kick(kick), .power(power), .led(led));
+    top #(.CLKS_PER_MS(200), .MIN_MS(10), .MAX_MS(150), .ARM_EDGES(8), .QUIET_MS(1000)) dut (.clk(clk), .kick(kick), .power(power), .led(led));
     integer passed = 0, failed = 0, k; time t0, t1;
     task want(input [383:0] what, input got, input exp); begin
         if (got === exp) passed = passed + 1; else begin failed = failed + 1; $display("FAIL: %0s: power %b, want %b", what, got, exp); end end endtask

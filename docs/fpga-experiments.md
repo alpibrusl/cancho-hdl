@@ -241,3 +241,19 @@ register write. `rtl/stop.v`, `rtl/top_stop.v`, `tang_nano_20k_stop.cst`; the be
 
 Not claimed: anything with a switch, a driver or a supply on pin 80 (it has driven one input of a Pi); that pin 80's bank is right for
 any driver but a 3.3 V input; the times as a scope would see them (they are the Pi's line-event times); the design in flash.
+
+### The stop kicked by a real kernel: the window widened to 2 s (2026-12-08, later)
+
+A Raspberry Pi 4 running cancho-os (its branch `arm-kick`, `docs/kick.md`) kicked pin 76 from its header pin 16; a Pi 5 recorded pin 80
+(`tests/hardware/stop_power_watch.py`). **Measured:**
+
+* With the first window (10 to 150 ms) and a kernel that kicks every 40 ms: power 285 ms after the kernel was asked, and held through
+  20 s of an idle console. Of fifteen ordinary console lines, **seven tripped it** (long serial output, reads of the SD card, servos
+  that do not answer): a kernel that polls and has no interrupts holds its one loop longer than 150 ms in honest work.
+* So `top_stop.v` now builds the board's design with **10 ms to 2 s, and 3 s of quiet after a trip**; `stop.v`'s own defaults, which the
+  bench uses, are the first ones (21 checks, unchanged). The kernel kicks every 250 ms.
+* With that: power 1.95 s after it was asked for; fourteen of the fifteen lines held; 45 s idle with no change; power gone 1.93 s after
+  the kernel gave it up, and **1.87 s after the kernel was made to crash**, the board coming back with its pin an input and no power.
+
+Not claimed: `stop_bench.py`'s numbers for this window (it was run for the first one only, and its times assume 150 ms); a scope; a
+switch; more than one run of each line.
