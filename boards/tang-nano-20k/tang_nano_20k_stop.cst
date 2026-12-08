@@ -1,0 +1,24 @@
+IO_LOC "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "led[0]" 15;
+IO_LOC "led[1]" 16;
+IO_LOC "led[2]" 17;
+IO_LOC "led[3]" 18;
+IO_LOC "led[4]" 19;
+IO_LOC "led[5]" 20;
+IO_PORT "led[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "led[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "led[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "led[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "led[4]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+IO_PORT "led[5]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=8;
+
+// The stop design (rtl/stop.v). `kick`: header pin 76 (IOT30B, bank 1, 3.3 V), the third pin of the right-hand header, next to GND; the
+// pin the tap design listens on, so one board carries one of the two. Pulled DOWN: a wire that is not there is a level that never
+// changes, which is no power. 3.3 V ONLY.
+IO_LOC "kick" 76;
+IO_PORT "kick" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+// `power`: header pin 80, the pin after 76 on the same header, read from the board's pin card and not from its schematic. No pull:
+// the driver's input has its own pull-down (10 k to ground), which is what holds the switch open while no design is loaded.
+IO_LOC "power" 80;
+IO_PORT "power" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
