@@ -257,3 +257,7 @@ A Raspberry Pi 4 running cancho-os (its branch `arm-kick`, `docs/kick.md`) kicke
 
 Not claimed: `stop_bench.py`'s numbers for this window (it was run for the first one only, and its times assume 150 ms); a scope; a
 switch; more than one run of each line.
+
+**In the flash since 2026-12-08** (the owner's yes): `openFPGALoader -b tangnano20k -f` of the 2 s build, from the Pi 5.
+Pin 80 read low against the Pi 5's pull-down before and after. Not done: the board's power taken away and given back
+with pin 80 watched through it, which is what a switch would see.
